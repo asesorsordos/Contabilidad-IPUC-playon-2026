@@ -1,4 +1,5 @@
 <html lang="es">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -9,79 +10,97 @@
         body {
             background-color: #f8f9fa;
         }
+
         .container {
             max-width: 1000px;
         }
+
         .receipt {
             border: 1px solid #dee2e6;
             padding: 2rem;
             background-color: #fff;
         }
+
         .receipt-header {
             text-align: center;
             margin-bottom: 2rem;
             border-bottom: 2px solid #000;
             padding-bottom: 1rem;
         }
+
         .receipt-body p {
             font-size: 1.1rem;
         }
+
         #receipt-logo {
-            max-height: 70px; max-width: 200px;
+            max-height: 70px;
+            max-width: 200px;
         }
+
         #logo-preview {
-            max-height: 80px; max-width: 100%; border: 1px solid #ddd; padding: 5px; margin-top: 10px;
+            max-height: 80px;
+            max-width: 100%;
+            border: 1px solid #ddd;
+            padding: 5px;
+            margin-top: 10px;
         }
 
         /* --- Reglas de Impresión Únicas y Estrictas --- */
         @media print {
-    body, html {
-        margin: 0 !important;
-        padding: 0 !important;
-        background-color: #fff !important;
-    }
-    .receipt-page {
-        border: none !important; /* Opcional: quita el borde exterior al imprimir en papel membretado o preimpreso */
-        box-shadow: none !important;
-    }
-            body * {
-                visibility: hidden !important;
+            @page {
+                margin: 0.5cm;
+                size: auto;
             }
-            .print-section, .print-section * {
-                visibility: visible !important;
+
+            body,
+            html {
+                margin: 0 !important;
+                padding: 0 !important;
+                background-color: #fff !important;
+                height: auto !important;
             }
-            .print-section {
-                position: absolute !important;
-                left: 0 !important;
-                top: 0 !important;
-                width: 100% !important;
-            }
-            .modal-backdrop, .modal-header, .modal-footer {
+
+            /* Ocultar todo excepto lo que se va a imprimir */
+            body>*:not(.print-section) {
                 display: none !important;
             }
-            .receipt-page {
-                height: 18cm !important;
-                max-height: 18.5cm !important;
-                display: flex !important;
-                flex-direction: column !important;
-                justify-content: space-between !important;
-                box-sizing: border-box !important;
-                page-break-after: always !important;
-                page-break-inside: avoid !important;
-                overflow: hidden !important;
+
+            .print-section {
+                display: block !important;
+                width: 100% !important;
+                margin: 0 !important;
+                padding: 0 !important;
             }
-            .receipt-page:last-child {
-                page-break-after: avoid !important;
+
+            .receipt-page {
+                border: none !important;
+                box-shadow: none !important;
+                height: auto !important;
+                max-height: none !important;
+                min-height: 0 !important;
+                padding: 15px !important;
+                page-break-inside: avoid !important;
+                break-inside: avoid !important;
+            }
+
+            /* Solo hace salto de página si hay más de 1 recibo (ej. Original + Copia) */
+            .receipt-page+.receipt-page {
+                page-break-before: always !important;
+                break-before: page !important;
             }
         }
 
         /* --- Mejoras Visuales --- */
-        .card.bg-success:hover, .card.bg-danger:hover, .card.bg-primary:hover {
+        .card.bg-success:hover,
+        .card.bg-danger:hover,
+        .card.bg-primary:hover {
             transform: translateY(-3px);
-            box-shadow: 0 6px 12px rgba(0,0,0,0.15);
+            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.15);
             transition: all 0.2s ease-out;
         }
-        .form-control:focus, .form-select:focus {
+
+        .form-control:focus,
+        .form-select:focus {
             background-color: #eef5ff;
         }
 
@@ -90,76 +109,98 @@
             background-color: #1a1a1a;
             color: #e9ecef;
         }
+
         body.dark-mode .card {
             background-color: #2b2b2b;
             border-color: #444;
         }
-        body.dark-mode .card-header, body.dark-mode .modal-header, body.dark-mode .modal-footer, body.dark-mode .border-top {
+
+        body.dark-mode .card-header,
+        body.dark-mode .modal-header,
+        body.dark-mode .modal-footer,
+        body.dark-mode .border-top {
             border-color: #444 !important;
         }
+
         body.dark-mode .table {
             color: #e9ecef;
         }
-        body.dark-mode .table-striped > tbody > tr:nth-of-type(odd) > * {
+
+        body.dark-mode .table-striped>tbody>tr:nth-of-type(odd)>* {
             background-color: rgba(255, 255, 255, 0.07);
         }
-        body.dark-mode .table-hover > tbody > tr:hover > * {
+
+        body.dark-mode .table-hover>tbody>tr:hover>* {
             background-color: rgba(255, 255, 255, 0.1);
         }
-        body.dark-mode .form-control, body.dark-mode .form-select {
+
+        body.dark-mode .form-control,
+        body.dark-mode .form-select {
             background-color: #3a3a3a;
             color: #fff;
             border-color: #555;
         }
+
         body.dark-mode .form-control::placeholder {
             color: #999;
         }
-        body.dark-mode .form-control:focus, body.dark-mode .form-select:focus {
+
+        body.dark-mode .form-control:focus,
+        body.dark-mode .form-select:focus {
             background-color: #3a3a3a;
             border-color: #0d6efd;
             box-shadow: 0 0 0 0.25rem rgba(13, 110, 253, 0.25);
         }
+
         body.dark-mode .input-group-text {
             background-color: #3a3a3a;
             border-color: #555;
             color: #e9ecef;
         }
+
         body.dark-mode .text-muted {
             color: #999 !important;
         }
+
         body.dark-mode .modal-content {
             background-color: #2b2b2b;
         }
+
         body.dark-mode .btn-close {
             filter: invert(1) grayscale(100%) brightness(200%);
         }
+
         body.dark-mode .bg-light {
             background-color: #383838 !important;
             color: #fff !important;
         }
+
         body.dark-mode .btn-outline-secondary {
             color: #e9ecef;
             border-color: #555;
         }
+
         body.dark-mode .btn-outline-secondary:hover {
             background-color: #3a3a3a;
             color: #fff;
         }
 
-        input[type=number]::-webkit-inner-spin-button, 
-        input[type=number]::-webkit-outer-spin-button { 
-            -webkit-appearance: none; 
+        input[type=number]::-webkit-inner-spin-button,
+        input[type=number]::-webkit-outer-spin-button {
+            -webkit-appearance: none;
             margin: 0;
         }
     </style>
 </head>
+
 <body>
 
     <div class="container mt-5">
         <div class="d-flex justify-content-between align-items-center mb-4">
             <h1 class="mb-0">Contabilidad IPUC PLAYON 2026</h1>
             <div>
-                <button class="btn btn-outline-secondary btn-sm" data-bs-toggle="modal" data-bs-target="#settingsModal" title="Configuración de la aplicación">Configuración</button>
+                <button class="btn btn-outline-secondary btn-sm" data-bs-toggle="modal" data-bs-target="#settingsModal"
+                    title="Configuración de la aplicación">Configuración</button>
                 <button id="theme-toggle" class="btn btn-outline-secondary btn-sm">Cambiar Tema</button>
             </div>
         </div>
@@ -201,7 +242,8 @@
         <!-- Dashboard de Fondos (Colapsable) -->
         <div class="mb-4">
             <p>
-                <a class="btn btn-outline-primary w-100" data-bs-toggle="collapse" href="#fundsDashboardCollapse" role="button" aria-expanded="false" aria-controls="fundsDashboardCollapse">
+                <a class="btn btn-outline-primary w-100" data-bs-toggle="collapse" href="#fundsDashboardCollapse"
+                    role="button" aria-expanded="false" aria-controls="fundsDashboardCollapse">
                     Ver/Ocultar Dashboard de Fondos
                 </a>
             </p>
@@ -234,14 +276,16 @@
                         </div>
                         <div class="col-md-6 mb-3">
                             <label for="concept" class="form-label">Concepto</label>
-                            <input type="text" class="form-control" id="concept" placeholder="Ej: Ofrenda, Donación, Compra de sillas" list="concepts-list" required>
+                            <input type="text" class="form-control" id="concept"
+                                placeholder="Ej: Ofrenda, Donación, Compra de sillas" list="concepts-list" required>
                             <datalist id="concepts-list"></datalist>
                         </div>
                     </div>
                     <div class="row">
                         <div class="col-md-12 mb-3">
                             <label for="person" class="form-label">Recibido de / Pagado a</label>
-                            <input type="text" class="form-control" id="person" placeholder="Nombre de la persona o entidad" list="persons-list" required>
+                            <input type="text" class="form-control" id="person"
+                                placeholder="Nombre de la persona o entidad" list="persons-list" required>
                             <datalist id="persons-list"></datalist>
                         </div>
                     </div>
@@ -263,7 +307,8 @@
                         <div class="col-md-6 mb-3">
                             <div class="d-flex justify-content-between align-items-center mb-1">
                                 <label for="fund" class="form-label mb-0">Fondo Asignado</label>
-                                <button type="button" class="btn btn-outline-secondary btn-sm" data-bs-toggle="modal" data-bs-target="#manageFundsModal">Gestionar</button>
+                                <button type="button" class="btn btn-outline-secondary btn-sm" data-bs-toggle="modal"
+                                    data-bs-target="#manageFundsModal">Gestionar</button>
                             </div>
                             <select id="fund" class="form-select" required>
                                 <!-- Las opciones se llenarán con JS -->
@@ -284,7 +329,8 @@
                 <div class="d-flex flex-wrap align-items-center justify-content-start justify-content-lg-end">
                     <div class="me-2 mb-2 mb-md-0">
                         <label for="concept-filter" class="form-label-sm me-1">Concepto:</label>
-                        <input type="text" id="concept-filter" class="form-control form-control-sm w-auto d-inline-block" placeholder="Buscar concepto...">
+                        <input type="text" id="concept-filter"
+                            class="form-control form-control-sm w-auto d-inline-block" placeholder="Buscar concepto...">
                     </div>
                     <div class="me-2 mb-2 mb-md-0">
                         <label for="fund-filter" class="form-label-sm me-1">Fondo:</label>
@@ -300,9 +346,12 @@
                             <option value="Egreso">Egresos</option>
                         </select>
                     </div>
-                    <button class="btn btn-info btn-sm me-2 mb-2 mb-md-0" title="Realizar conteo de efectivo" onclick="openCashReconciliation()">Arqueo de Caja</button>
-                    <button class="btn btn-secondary btn-sm me-2 mb-2 mb-md-0" title="Exportar vista actual a CSV" onclick="exportToCSV()">Exportar</button>
-                    <button class="btn btn-danger btn-sm" title="Eliminar todos los registros permanentemente" onclick="clearHistory()">Limpiar Historial</button>
+                    <button class="btn btn-info btn-sm me-2 mb-2 mb-md-0" title="Realizar conteo de efectivo"
+                        onclick="openCashReconciliation()">Arqueo de Caja</button>
+                    <button class="btn btn-secondary btn-sm me-2 mb-2 mb-md-0" title="Exportar vista actual a CSV"
+                        onclick="exportToCSV()">Exportar</button>
+                    <button class="btn btn-danger btn-sm" title="Eliminar todos los registros permanentemente"
+                        onclick="clearHistory()">Limpiar Historial</button>
                 </div>
             </div>
         </div>
@@ -350,15 +399,18 @@
                 </div>
                 <div class="modal-footer">
                     <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cerrar</button>
-                    <button type="button" class="btn btn-primary me-2" onclick="printReceipt(false)">Imprimir Original (1 Hoja)</button>
-                    <button type="button" class="btn btn-outline-primary" onclick="printReceipt(true)">Imprimir con Copia (2 Hojas)</button>
+                    <button type="button" class="btn btn-primary me-2" onclick="printReceipt(false)">Imprimir Original
+                        (1 Hoja)</button>
+                    <button type="button" class="btn btn-outline-primary" onclick="printReceipt(true)">Imprimir con
+                        Copia (2 Hojas)</button>
                 </div>
             </div>
         </div>
     </div>
 
     <!-- Modal para Arqueo de Caja -->
-    <div class="modal fade" id="cashReconciliationModal" tabindex="-1" aria-labelledby="cashReconciliationModalLabel" aria-hidden="true">
+    <div class="modal fade" id="cashReconciliationModal" tabindex="-1" aria-labelledby="cashReconciliationModalLabel"
+        aria-hidden="true">
         <div class="modal-dialog modal-lg">
             <div class="modal-content">
                 <div class="modal-header">
@@ -403,14 +455,16 @@
                 </div>
                 <div class="modal-footer">
                     <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cerrar</button>
-                    <button type="button" class="btn btn-primary" onclick="printContent('reconciliation-print-area')">Imprimir Arqueo</button>
+                    <button type="button" class="btn btn-primary"
+                        onclick="printContent('reconciliation-print-area')">Imprimir Arqueo</button>
                 </div>
             </div>
         </div>
     </div>
 
     <!-- Modal para Documentación -->
-    <div class="modal fade" id="documentationModal" tabindex="-1" aria-labelledby="documentationModalLabel" aria-hidden="true">
+    <div class="modal fade" id="documentationModal" tabindex="-1" aria-labelledby="documentationModalLabel"
+        aria-hidden="true">
         <div class="modal-dialog modal-lg modal-dialog-scrollable">
             <div class="modal-content">
                 <div class="modal-header">
@@ -420,22 +474,32 @@
                 <div class="modal-body">
                     <h4>Características Principales</h4>
                     <ul class="list-group mb-4">
-                        <li class="list-group-item"><strong>Gestión de Asientos:</strong> Crear, editar y visualizar asientos contables.</li>
-                        <li class="list-group-item"><strong>Resumen Financiero:</strong> Visualiza totales de ingresos, egresos y el saldo en tiempo real.</li>
-                        <li class="list-group-item"><strong>Filtrado por Fondos:</strong> Filtra los asientos y los totales por fondos específicos.</li>
-                        <li class="list-group-item"><strong>Generación de Recibos:</strong> Genera e imprime recibos detallados.</li>
-                        <li class="list-group-item"><strong>Arqueo de Caja:</strong> Herramienta para facilitar el conteo de efectivo.</li>
-                        <li class="list-group-item"><strong>Exportación a CSV:</strong> Exporta la vista actual a un archivo `.csv`.</li>
-                        <li class="list-group-item"><strong>Persistencia de Datos:</strong> Los datos se guardan en la nube permitiendo trabajar en diferentes dispositivos.</li>
+                        <li class="list-group-item"><strong>Gestión de Asientos:</strong> Crear, editar y visualizar
+                            asientos contables.</li>
+                        <li class="list-group-item"><strong>Resumen Financiero:</strong> Visualiza totales de ingresos,
+                            egresos y el saldo en tiempo real.</li>
+                        <li class="list-group-item"><strong>Filtrado por Fondos:</strong> Filtra los asientos y los
+                            totales por fondos específicos.</li>
+                        <li class="list-group-item"><strong>Generación de Recibos:</strong> Genera e imprime recibos
+                            detallados.</li>
+                        <li class="list-group-item"><strong>Arqueo de Caja:</strong> Herramienta para facilitar el
+                            conteo de efectivo.</li>
+                        <li class="list-group-item"><strong>Exportación a CSV:</strong> Exporta la vista actual a un
+                            archivo `.csv`.</li>
+                        <li class="list-group-item"><strong>Persistencia de Datos:</strong> Los datos se guardan en la
+                            nube permitiendo trabajar en diferentes dispositivos.</li>
                     </ul>
 
                     <h4>¿Cómo usarlo?</h4>
                     <p>La aplicación está diseñada para ser intuitiva. Sigue estos pasos para comenzar:</p>
                     <ol class="list-group list-group-numbered mb-4">
-                        <li class="list-group-item">Usa el formulario "Nuevo Asiento Contable" para registrar ingresos o egresos.</li>
+                        <li class="list-group-item">Usa el formulario "Nuevo Asiento Contable" para registrar ingresos o
+                            egresos.</li>
                         <li class="list-group-item">Los registros aparecerán en el "Historial de Asientos".</li>
-                        <li class="list-group-item">Usa los botones en el historial para "Editar" o "Ver Recibo" de una transacción.</li>
-                        <li class="list-group-item">Filtra por fondo o usa las herramientas como "Arqueo de Caja" y "Exportar" según necesites.</li>
+                        <li class="list-group-item">Usa los botones en el historial para "Editar" o "Ver Recibo" de una
+                            transacción.</li>
+                        <li class="list-group-item">Filtra por fondo o usa las herramientas como "Arqueo de Caja" y
+                            "Exportar" según necesites.</li>
                     </ol>
 
                     <div class="alert alert-warning" role="alert">
@@ -451,7 +515,8 @@
     </div>
 
     <!-- Modal para Gestionar Fondos -->
-    <div class="modal fade" id="manageFundsModal" tabindex="-1" aria-labelledby="manageFundsModalLabel" aria-hidden="true">
+    <div class="modal fade" id="manageFundsModal" tabindex="-1" aria-labelledby="manageFundsModalLabel"
+        aria-hidden="true">
         <div class="modal-dialog modal-dialog-centered">
             <div class="modal-content">
                 <div class="modal-header">
@@ -462,7 +527,8 @@
                     <div class="mb-3">
                         <label for="new-fund-name" class="form-label">Añadir Nuevo Fondo</label>
                         <div class="input-group">
-                            <input type="text" id="new-fund-name" class="form-control" placeholder="Nombre del nuevo fondo">
+                            <input type="text" id="new-fund-name" class="form-control"
+                                placeholder="Nombre del nuevo fondo">
                             <button class="btn btn-primary" type="button" id="add-fund-btn">Añadir</button>
                         </div>
                     </div>
@@ -491,15 +557,18 @@
                     <form id="settings-form">
                         <div class="mb-3">
                             <label for="company-name" class="form-label">Nombre de la Empresa/Iglesia</label>
-                            <input type="text" id="company-name" class="form-control" placeholder="El nombre que aparecerá en los recibos">
+                            <input type="text" id="company-name" class="form-control"
+                                placeholder="El nombre que aparecerá en los recibos">
                         </div>
                         <div class="mb-3">
                             <label for="company-logo" class="form-label">Logo (Opcional)</label>
                             <input type="file" id="company-logo" class="form-control" accept="image/*">
-                            <img id="logo-preview" src="#" alt="Vista previa del logo" style="display: none;" class="img-fluid mt-2">
+                            <img id="logo-preview" src="#" alt="Vista previa del logo" style="display: none;"
+                                class="img-fluid mt-2">
                         </div>
                         <div id="logo-controls" style="display: none;">
-                            <button type="button" class="btn btn-danger btn-sm" id="remove-logo-btn">Eliminar Logo Actual</button>
+                            <button type="button" class="btn btn-danger btn-sm" id="remove-logo-btn">Eliminar Logo
+                                Actual</button>
                         </div>
                     </form>
                 </div>
@@ -552,8 +621,8 @@
             const settingsModal = new bootstrap.Modal(document.getElementById('settingsModal'));
 
             const defaultFunds = [
-                "Fondo Local", "Asamblea", "Caballeros", "Construcción", 
-                "Culto de sector", "Dorcas", "EVB", "Escuela Dominical", 
+                "Fondo Local", "Asamblea", "Caballeros", "Construcción",
+                "Culto de sector", "Dorcas", "EVB", "Escuela Dominical",
                 "Jóvenes", "Misiones", "Música", "Obra Social"
             ];
 
@@ -581,7 +650,7 @@
                 document.getElementById('company-logo').value = '';
             });
 
-            document.getElementById('company-logo').addEventListener('change', function(event) {
+            document.getElementById('company-logo').addEventListener('change', function (event) {
                 const file = event.target.files[0];
                 if (file) {
                     const reader = new FileReader();
@@ -782,18 +851,18 @@
                 const balance = totalIncome - totalExpenses;
                 document.getElementById('total-income').textContent = `$${formatNumber(totalIncome)}`;
                 document.getElementById('total-expenses').textContent = `$${formatNumber(totalExpenses)}`;
-                
+
                 const balanceEl = document.getElementById('total-balance');
                 balanceEl.textContent = `$${formatNumber(balance)}`;
-                
+
                 const balanceCard = balanceEl.closest('.card');
                 balanceCard.className = 'card text-white';
                 balanceCard.classList.add(balance >= 0 ? 'bg-primary' : 'bg-danger');
             };
 
-           const renderEntries = (entries) => {
+            const renderEntries = (entries) => {
                 historyTableBody.innerHTML = '';
-                
+
                 // Ordenar por fecha (del más reciente al más antiguo)
                 const sorted = [...entries].sort((a, b) => new Date(b.date) - new Date(a.date));
 
@@ -903,7 +972,7 @@
 
                 formTitle.textContent = 'Editar Asiento Contable';
                 formSubmitButton.textContent = 'Actualizar Asiento';
-                
+
                 if (!document.getElementById('cancel-edit-btn')) {
                     const cancelButton = document.createElement('button');
                     cancelButton.type = 'button';
@@ -932,7 +1001,8 @@
                 const personLabel = isIncome ? 'Recibido de' : 'Pagado a';
 
                 return `
-<div class="receipt-page p-3 border rounded bg-white" style="height: 4.8in; max-height: 4.8in; box-sizing: border-box; overflow: hidden;">                        <div class="receipt-header border-bottom border-dark pb-3 mb-3">
+<div class="receipt-page p-3 border rounded bg-white" style="height: 4.8in; max-height: 4.8in; box-sizing: border-box; overflow: hidden;">                       
+ <div class="receipt-header border-bottom border-dark pb-3 mb-3">
                             <div class="d-flex justify-content-between align-items-center">
                                 <div>
                                     ${settings.companyLogo ? `<img src="${settings.companyLogo}" alt="Logo" style="max-height: 60px; max-width: 180px; object-fit: contain;">` : ''}
@@ -941,7 +1011,8 @@
                                 <div class="text-end">
                                     <h5 class="mb-1 fw-bold text-uppercase">${receiptTitle}</h5>
                                     <span class="badge bg-dark text-white px-3 py-1 fs-6">${copyLabel}</span>
-                                    <div class="text-muted mt-2 fw-semibold">Nro: ${entry.receiptNumber || entry.id}</div>
+                                    <div class="text-muted mt-2 fw-semibold">Nro: ${entry.receiptNumber || entry.id}
+                                    </div>
                                 </div>
                             </div>
                         </div>
@@ -960,7 +1031,7 @@
                             </div>
                           <div class="d-flex justify-content-end align-items-center bg-light p-3 rounded border my-4">
     <span class="fs-4 fw-bold text-primary">Monto: $${formatNumber(parseFloat(entry.amount))}</span>
-</div>                            </div>
+</div>                            
                         </div>
 
                         <!-- Firmas al final de la Hoja Media Carta -->
@@ -978,7 +1049,7 @@
                 `;
             };
 
-           window.showReceiptById = (id) => {
+            window.showReceiptById = (id) => {
                 const entry = cachedEntries.find(e => e.id === id);
                 const settings = getSettings();
                 if (!entry) return;
@@ -999,15 +1070,14 @@
                 receiptModal.show();
             };
 
-         window.printReceipt = (includeCopy) => {
+            window.printReceipt = (includeCopy) => {
                 if (!currentReceiptEntry) return;
                 const settings = getSettings();
-                
-                // 1. Armar el HTML del recibo (original y copia opcional)
+
                 let printHTML = `
-                    <div id="receipt-print-area">
-                        ${renderHalfLetterReceipt(currentReceiptEntry, settings, 'ORIGINAL')}
-                `;
+        <div id="receipt-print-area" class="print-section">
+            ${renderHalfLetterReceipt(currentReceiptEntry, settings, 'ORIGINAL')}
+    `;
 
                 if (includeCopy) {
                     printHTML += renderHalfLetterReceipt(currentReceiptEntry, settings, 'COPIA');
@@ -1015,20 +1085,12 @@
 
                 printHTML += `</div>`;
 
-                // 2. Guardar el contenido original de toda la página
                 const originalBody = document.body.innerHTML;
-
-                // 3. Reemplazar temporalmente el body SOLO con el recibo
                 document.body.innerHTML = printHTML;
-
-                // 4. Lanzar la ventana de impresión del navegador (imprimirá exactamente 1 o 2 hojas según la copia)
                 window.print();
-
-                // 5. Restaurar la interfaz original y recargar datos
                 document.body.innerHTML = originalBody;
                 window.location.reload();
             };
-
             window.printContent = (elementId) => {
                 const printArea = document.getElementById(elementId);
                 if (!printArea) return;
@@ -1181,7 +1243,7 @@
             const systemBalanceEl = document.getElementById('system-balance');
             systemBalanceEl.textContent = `$${new Intl.NumberFormat('es-CO', { minimumFractionDigits: 0 }).format(totalBalance)}`;
             systemBalanceEl.dataset.rawBalance = totalBalance;
-            
+
             const savedDenoms = JSON.parse(sessionStorage.getItem('cashReconciliationInputs')) || {};
             document.querySelectorAll('.denom-input').forEach(input => {
                 const value = input.dataset.value;
@@ -1199,7 +1261,7 @@
         window.updateReconciliationTotals = () => {
             let physicalTotal = 0;
             const formatNum = (val) => new Intl.NumberFormat('es-CO', { minimumFractionDigits: 0 }).format(val);
-            
+
             document.querySelectorAll('.denom-input').forEach(input => {
                 const count = parseInt(input.value) || 0;
                 const value = parseFloat(input.dataset.value);
@@ -1216,7 +1278,7 @@
             const systemBalance = systemBalanceEl ? parseFloat(systemBalanceEl.dataset.rawBalance) || 0 : 0;
             const difference = physicalTotal - systemBalance;
             const differenceEl = document.getElementById('balance-difference');
-            
+
             if (differenceEl) {
                 differenceEl.classList.remove('text-success', 'text-danger', 'text-primary');
                 if (difference > 0) {
@@ -1245,4 +1307,5 @@
         };
     </script>
 </body>
+
 </html>
