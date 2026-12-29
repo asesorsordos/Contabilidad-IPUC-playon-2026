@@ -1092,15 +1092,15 @@
                 window.location.reload();
             };
             window.printContent = (elementId) => {
-                const printArea = document.getElementById(elementId);
-                if (!printArea) return;
-                const parentModalBody = printArea.closest('.modal-body');
-                if (parentModalBody) {
-                    parentModalBody.classList.add('print-section');
-                    window.print();
-                    parentModalBody.classList.remove('print-section');
-                }
-            };
+    const printArea = document.getElementById(elementId);
+    if (!printArea) return;
+
+    const originalBody = document.body.innerHTML;
+    document.body.innerHTML = `<div class="print-section p-3">${printArea.innerHTML}</div>`;
+    window.print();
+    document.body.innerHTML = originalBody;
+    window.location.reload();
+};
 
             window.exportToCSV = () => {
                 const filteredEntries = getFilteredEntries();
