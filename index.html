@@ -344,6 +344,10 @@
                         onclick="openCashReconciliation()">Arqueo de Caja</button>
                     <button class="btn btn-secondary btn-sm" title="Exportar vista actual a CSV"
                         onclick="exportToCSV()">Exportar</button>
+                    <button class="btn btn-outline-primary btn-sm" title="Seleccionar todos los visibles"
+                        onclick="selectAllVisible()">Seleccionar Todo</button>
+                    <button class="btn btn-outline-secondary btn-sm" id="deselect-all-btn"
+                        title="Quitar selección" onclick="deselectAll()" disabled>Deseleccionar</button>
                     <button class="btn btn-primary btn-sm" id="print-selected-btn"
                         onclick="printSelectedReceipts()" disabled>
                         Imprimir Seleccionados (<span id="selected-count">0</span>)
@@ -648,6 +652,7 @@
 
         let cachedEntries = [];
         let currentReceiptEntry = null;
+        let lastCheckedIndex = null;
 
         document.addEventListener('DOMContentLoaded', async () => {
             const monthFilter = document.getElementById('month-filter');
@@ -875,17 +880,59 @@
                 document.querySelectorAll('.row-checkbox').forEach(cb => {
                     cb.checked = masterCheckbox.checked;
                 });
+                lastCheckedIndex = null;
+                window.updateSelectedCount();
+            };
+
+            window.selectAllVisible = () => {
+                const masterCheckbox = document.getElementById('select-all-checkbox');
+                if (masterCheckbox) masterCheckbox.checked = true;
+                document.querySelectorAll('.row-checkbox').forEach(cb => {
+                    cb.checked = true;
+                });
+                lastCheckedIndex = null;
+                window.updateSelectedCount();
+            };
+
+            window.deselectAll = () => {
+                const masterCheckbox = document.getElementById('select-all-checkbox');
+                if (masterCheckbox) masterCheckbox.checked = false;
+                document.querySelectorAll('.row-checkbox').forEach(cb => {
+                    cb.checked = false;
+                });
+                lastCheckedIndex = null;
+                window.updateSelectedCount();
+            };
+
+            window.handleRowCheckboxClick = (event, currentIndex) => {
+                const checkboxes = Array.from(document.querySelectorAll('.row-checkbox'));
+                if (event.shiftKey && lastCheckedIndex !== null && lastCheckedIndex !== currentIndex) {
+                    const start = Math.min(lastCheckedIndex, currentIndex);
+                    const end = Math.max(lastCheckedIndex, currentIndex);
+                    const targetState = event.target.checked;
+                    for (let i = start; i <= end; i++) {
+                        checkboxes[i].checked = targetState;
+                    }
+                }
+                lastCheckedIndex = currentIndex;
                 window.updateSelectedCount();
             };
 
             window.updateSelectedCount = () => {
-                const checkboxes = document.querySelectorAll('.row-checkbox:checked');
-                const count = checkboxes.length;
+                const allCheckboxes = document.querySelectorAll('.row-checkbox');
+                const checkedCheckboxes = document.querySelectorAll('.row-checkbox:checked');
+                const count = checkedCheckboxes.length;
                 const countSpan = document.getElementById('selected-count');
-                const btn = document.getElementById('print-selected-btn');
+                const printBtn = document.getElementById('print-selected-btn');
+                const deselectBtn = document.getElementById('deselect-all-btn');
+                const masterCheckbox = document.getElementById('select-all-checkbox');
 
                 if (countSpan) countSpan.textContent = count;
-                if (btn) btn.disabled = count === 0;
+                if (printBtn) printBtn.disabled = count === 0;
+                if (deselectBtn) deselectBtn.disabled = count === 0;
+                if (masterCheckbox) {
+                    masterCheckbox.checked = allCheckboxes.length > 0 && count === allCheckboxes.length;
+                }
             };
 
             window.printSelectedReceipts = () => {
@@ -958,14 +1005,14 @@
                 // Ordenar por fecha (del más reciente al más antiguo)
                 const sorted = [...entries].sort((a, b) => new Date(b.date) - new Date(a.date));
 
-                sorted.forEach(entry => {
+                sorted.forEach((entry, index) => {
                     const row = document.createElement('tr');
                     const typeClass = entry.type === 'Ingreso' ? 'text-success' : 'text-danger';
                     const sign = entry.type === 'Ingreso' ? '+' : '-';
 
                     row.innerHTML = `
                         <td>
-                            <input type="checkbox" class="form-check-input row-checkbox" value="${entry.id}" onchange="updateSelectedCount()">
+                            <input type="checkbox" class="form-check-input row-checkbox" value="${entry.id}" onclick="handleRowCheckboxClick(event, ${index})">
                         </td>
                         <td>${entry.date}</td>
                         <td>${entry.receiptNumber || ''}</td>
@@ -988,6 +1035,7 @@
                 // Reiniciar selección DESPUÉS de renderizar todas las filas
                 const selectAll = document.getElementById('select-all-checkbox');
                 if (selectAll) selectAll.checked = false;
+                lastCheckedIndex = null;
                 window.updateSelectedCount();
             };
 
