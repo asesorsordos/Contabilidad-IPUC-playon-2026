@@ -321,6 +321,24 @@
         </div>
 
         <!-- Historial de Asientos -->
+        <div class="me-2 mb-2 mb-md-0">
+    <label for="month-filter" class="form-label-sm me-1">Mes:</label>
+    <select id="month-filter" class="form-select form-select-sm w-auto d-inline-block">
+        <option value="all">Todos los Meses</option>
+        <option value="01">Enero</option>
+        <option value="02">Febrero</option>
+        <option value="03">Marzo</option>
+        <option value="04">Abril</option>
+        <option value="05">Mayo</option>
+        <option value="06">Junio</option>
+        <option value="07">Julio</option>
+        <option value="08">Agosto</option>
+        <option value="09">Septiembre</option>
+        <option value="10">Octubre</option>
+        <option value="11">Noviembre</option>
+        <option value="12">Diciembre</option>
+    </select>
+</div>
         <div class="row align-items-center mb-3 gy-2">
             <div class="col-lg-4">
                 <h2 class="mb-0">Historial de Asientos</h2>
@@ -604,6 +622,7 @@
         let currentReceiptEntry = null;
 
         document.addEventListener('DOMContentLoaded', async () => {
+           const monthFilter = document.getElementById('month-filter');
             const form = document.getElementById('accounting-form');
             const historyTableBody = document.getElementById('history-table-body');
             const receiptModal = new bootstrap.Modal(document.getElementById('receiptModal'));
@@ -1134,17 +1153,21 @@
                 }
             };
 
-            const getFilteredEntries = () => {
-                let entries = cachedEntries;
-                const selectedFund = fundFilter.value;
-                const selectedType = typeFilter.value;
-                const conceptQuery = conceptFilter.value.trim().toLowerCase();
+           const getFilteredEntries = () => {
+    let entries = cachedEntries;
+    const selectedFund = fundFilter.value;
+    const selectedType = typeFilter.value;
+    const selectedMonth = monthFilter.value;
+    const conceptQuery = conceptFilter.value.trim().toLowerCase();
 
-                if (selectedFund !== 'all') entries = entries.filter(e => e.fund === selectedFund);
-                if (selectedType !== 'all') entries = entries.filter(e => e.type === selectedType);
-                if (conceptQuery) entries = entries.filter(e => e.concept.toLowerCase().includes(conceptQuery));
-                return entries;
-            };
+    if (selectedFund !== 'all') entries = entries.filter(e => e.fund === selectedFund);
+    if (selectedType !== 'all') entries = entries.filter(e => e.type === selectedType);
+    if (selectedMonth !== 'all') {
+        entries = entries.filter(e => e.date && e.date.split('-')[1] === selectedMonth);
+    }
+    if (conceptQuery) entries = entries.filter(e => e.concept.toLowerCase().includes(conceptQuery));
+    return entries;
+};
 
             const updateDisplay = async () => {
                 await fetchEntriesFromFirebase();
@@ -1158,6 +1181,7 @@
             fundFilter.addEventListener('change', () => updateDisplay());
             typeFilter.addEventListener('change', () => updateDisplay());
             conceptFilter.addEventListener('input', () => updateDisplay());
+            monthFilter.addEventListener('change', () => updateDisplay());
 
             const renderFundsDashboard = () => {
                 const fundsDashboardContainer = document.getElementById('funds-dashboard');
