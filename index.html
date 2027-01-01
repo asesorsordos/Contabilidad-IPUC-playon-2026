@@ -1107,35 +1107,35 @@ body.dark-mode #receipt-suggestions .list-group-item:hover {
             };
 
             window.printReceipt = (includeCopy) => {
-                if (!currentReceiptEntry) return;
-                const settings = getSettings();
+    if (!currentReceiptEntry) return;
+    const settings = getSettings();
 
-                let printHTML = `
-        <div id="receipt-print-area" class="print-section">
-            ${renderHalfLetterReceipt(currentReceiptEntry, settings, 'ORIGINAL')}
-    `;
+    let printHTML = renderHalfLetterReceipt(currentReceiptEntry, settings, 'ORIGINAL');
+    if (includeCopy) {
+        printHTML += renderHalfLetterReceipt(currentReceiptEntry, settings, 'COPIA');
+    }
 
-                if (includeCopy) {
-                    printHTML += renderHalfLetterReceipt(currentReceiptEntry, settings, 'COPIA');
-                }
+    const printContainer = document.createElement('div');
+    printContainer.id = 'receipt-print-area';
+    printContainer.className = 'print-section';
+    printContainer.innerHTML = printHTML;
 
-                printHTML += `</div>`;
+    document.body.appendChild(printContainer);
+    window.print();
+    printContainer.remove();
+};
 
-                const originalBody = document.body.innerHTML;
-                document.body.innerHTML = printHTML;
-                window.print();
-                document.body.innerHTML = originalBody;
-                window.location.reload();
-            };
-            window.printContent = (elementId) => {
+window.printContent = (elementId) => {
     const printArea = document.getElementById(elementId);
     if (!printArea) return;
 
-    const originalBody = document.body.innerHTML;
-    document.body.innerHTML = `<div class="print-section p-3">${printArea.innerHTML}</div>`;
+    const printContainer = document.createElement('div');
+    printContainer.className = 'print-section p-3';
+    printContainer.innerHTML = printArea.innerHTML;
+
+    document.body.appendChild(printContainer);
     window.print();
-    document.body.innerHTML = originalBody;
-    window.location.reload();
+    printContainer.remove();
 };
 
             window.exportToCSV = () => {
