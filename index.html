@@ -1,3 +1,4 @@
+<!DOCTYPE html>
 <html lang="es">
 
 <head>
@@ -8,13 +9,15 @@
     <link href="./libs/css/bootstrap.min.css" rel="stylesheet">
     <style>
         body.dark-mode #receipt-suggestions .list-group-item {
-    background-color: #2b2b2b;
-    color: #fff;
-    border-color: #444;
-}
-body.dark-mode #receipt-suggestions .list-group-item:hover {
-    background-color: #3a3a3a;
-}
+            background-color: #2b2b2b;
+            color: #fff;
+            border-color: #444;
+        }
+
+        body.dark-mode #receipt-suggestions .list-group-item:hover {
+            background-color: #3a3a3a;
+        }
+
         body {
             background-color: #f8f9fa;
         }
@@ -91,7 +94,7 @@ body.dark-mode #receipt-suggestions .list-group-item:hover {
                 break-inside: avoid !important;
             }
 
-            /* Solo hace salto de página si hay más de 1 recibo (ej. Original + Copia) */
+            /* Solo hace salto de página si hay más de 1 recibo (ej. Original + Copia o varios seleccionados) */
             .receipt-page+.receipt-page {
                 page-break-before: always !important;
                 break-before: page !important;
@@ -212,6 +215,7 @@ body.dark-mode #receipt-suggestions .list-group-item:hover {
                 <button id="theme-toggle" class="btn btn-outline-secondary btn-sm">Cambiar Tema</button>
             </div>
         </div>
+
         <!-- Reportes y Totales -->
         <div class="card mb-4">
             <div class="card-header d-flex justify-content-between align-items-center">
@@ -279,10 +283,11 @@ body.dark-mode #receipt-suggestions .list-group-item:hover {
                             <input type="date" class="form-control" id="date" required>
                         </div>
                         <div class="col-md-3 mb-3 position-relative">
-    <label for="receipt-number" class="form-label">Nro. Recibo</label>
-    <input type="text" class="form-control" id="receipt-number" placeholder="Opcional" autocomplete="off">
-    <ul id="receipt-suggestions" class="list-group position-absolute w-100 shadow" style="display: none; z-index: 1050; max-height: 200px; overflow-y: auto; top: 100%; left: 0;"></ul>
-</div>
+                            <label for="receipt-number" class="form-label">Nro. Recibo</label>
+                            <input type="text" class="form-control" id="receipt-number" placeholder="Opcional" autocomplete="off">
+                            <ul id="receipt-suggestions" class="list-group position-absolute w-100 shadow"
+                                style="display: none; z-index: 1050; max-height: 200px; overflow-y: auto; top: 100%; left: 0;"></ul>
+                        </div>
                         <div class="col-md-6 mb-3">
                             <label for="concept" class="form-label">Concepto</label>
                             <input type="text" class="form-control" id="concept"
@@ -329,83 +334,89 @@ body.dark-mode #receipt-suggestions .list-group-item:hover {
             </div>
         </div>
 
-       <!-- Historial de Asientos -->
-<div class="mb-3">
-    <!-- Fila 1: Título y Botones de Acción -->
-    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
-        <h2 class="mb-0">Historial de Asientos</h2>
-        <div class="d-flex flex-wrap gap-2">
-            <button class="btn btn-info btn-sm" title="Realizar conteo de efectivo" onclick="openCashReconciliation()">Arqueo de Caja</button>
-            <button class="btn btn-secondary btn-sm" title="Exportar vista actual a CSV" onclick="exportToCSV()">Exportar</button>
-            <button class="btn btn-primary btn-sm" id="print-selected-btn" onclick="printSelectedReceipts()" disabled>
-    Imprimir Seleccionados (<span id="selected-count">0</span>)
-</button>
-            <button class="btn btn-danger btn-sm" title="Eliminar todos los registros permanentemente" onclick="clearHistory()">Limpiar Historial</button>
-        </div>
-    </div>
+        <!-- Historial de Asientos -->
+        <div class="mb-3">
+            <!-- Fila 1: Título y Botones de Acción -->
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+                <h2 class="mb-0">Historial de Asientos</h2>
+                <div class="d-flex flex-wrap gap-2">
+                    <button class="btn btn-info btn-sm" title="Realizar conteo de efectivo"
+                        onclick="openCashReconciliation()">Arqueo de Caja</button>
+                    <button class="btn btn-secondary btn-sm" title="Exportar vista actual a CSV"
+                        onclick="exportToCSV()">Exportar</button>
+                    <button class="btn btn-primary btn-sm" id="print-selected-btn"
+                        onclick="printSelectedReceipts()" disabled>
+                        Imprimir Seleccionados (<span id="selected-count">0</span>)
+                    </button>
+                    <button class="btn btn-danger btn-sm" title="Eliminar todos los registros permanentemente"
+                        onclick="clearHistory()">Limpiar Historial</button>
+                </div>
+            </div>
 
-    <!-- Fila 2: Filtros en una cuadrícula uniforme -->
-    <div class="card card-body py-2 px-3">
-        <div class="row g-2 align-items-end">
-           <div class="col-12 col-sm-6 col-md-3">
-                <label for="month-filter" class="form-label form-label-sm mb-1">Mes</label>
-                <select id="month-filter" class="form-select form-select-sm">
-                    <option value="all">Todos los Meses</option>
-                    <option value="01">Enero</option>
-                    <option value="02">Febrero</option>
-                    <option value="03">Marzo</option>
-                    <option value="04">Abril</option>
-                    <option value="05">Mayo</option>
-                    <option value="06">Junio</option>
-                    <option value="07">Julio</option>
-                    <option value="08">Agosto</option>
-                    <option value="09">Septiembre</option>
-                    <option value="10">Octubre</option>
-                    <option value="11">Noviembre</option>
-                    <option value="12">Diciembre</option>
-                </select>
-            </div>
-             <div class="col-12 col-sm-6 col-md-3">
-                <label for="concept-filter" class="form-label form-label-sm mb-1">Concepto</label>
-                <input type="text" id="concept-filter" class="form-control form-control-sm" placeholder="Buscar concepto...">
-            </div>
-            <div class="col-12 col-sm-6 col-md-3">
-                <label for="fund-filter" class="form-label form-label-sm mb-1">Fondo</label>
-                <select id="fund-filter" class="form-select form-select-sm">
-                    <option value="all">Todos los Fondos</option>
-                </select>
-            </div>
-            <div class="col-12 col-sm-6 col-md-3">
-                <label for="type-filter" class="form-label form-label-sm mb-1">Tipo</label>
-                <select id="type-filter" class="form-select form-select-sm">
-                    <option value="all">Todos los Tipos</option>
-                    <option value="Ingreso">Ingresos</option>
-                    <option value="Egreso">Egresos</option>
-                </select>
+            <!-- Fila 2: Filtros en una cuadrícula uniforme -->
+            <div class="card card-body py-2 px-3">
+                <div class="row g-2 align-items-end">
+                    <div class="col-12 col-sm-6 col-md-3">
+                        <label for="month-filter" class="form-label form-label-sm mb-1">Mes</label>
+                        <select id="month-filter" class="form-select form-select-sm">
+                            <option value="all">Todos los Meses</option>
+                            <option value="01">Enero</option>
+                            <option value="02">Febrero</option>
+                            <option value="03">Marzo</option>
+                            <option value="04">Abril</option>
+                            <option value="05">Mayo</option>
+                            <option value="06">Junio</option>
+                            <option value="07">Julio</option>
+                            <option value="08">Agosto</option>
+                            <option value="09">Septiembre</option>
+                            <option value="10">Octubre</option>
+                            <option value="11">Noviembre</option>
+                            <option value="12">Diciembre</option>
+                        </select>
+                    </div>
+                    <div class="col-12 col-sm-6 col-md-3">
+                        <label for="concept-filter" class="form-label form-label-sm mb-1">Concepto</label>
+                        <input type="text" id="concept-filter" class="form-control form-control-sm"
+                            placeholder="Buscar concepto...">
+                    </div>
+                    <div class="col-12 col-sm-6 col-md-3">
+                        <label for="fund-filter" class="form-label form-label-sm mb-1">Fondo</label>
+                        <select id="fund-filter" class="form-select form-select-sm">
+                            <option value="all">Todos los Fondos</option>
+                        </select>
+                    </div>
+                    <div class="col-12 col-sm-6 col-md-3">
+                        <label for="type-filter" class="form-label form-label-sm mb-1">Tipo</label>
+                        <select id="type-filter" class="form-select form-select-sm">
+                            <option value="all">Todos los Tipos</option>
+                            <option value="Ingreso">Ingresos</option>
+                            <option value="Egreso">Egresos</option>
+                        </select>
+                    </div>
+                </div>
             </div>
         </div>
-    </div>
-</div>
-                    
+
         <div class="card mb-5">
             <div class="card-body">
                 <div class="table-responsive">
                     <table class="table table-striped table-hover">
-                       <thead>
-    <tr>
-        <th style="width: 35px;">
-            <input type="checkbox" class="form-check-input" id="select-all-checkbox" title="Seleccionar todos los visibles" onchange="toggleSelectAll(this)">
-        </th>
-        <th>Fecha</th>
-        <th>Nro. Recibo</th>
-        <th>Concepto</th>
-        <th>Recibido de: / Pagado a:</th>
-        <th>Tipo</th>
-        <th>Monto</th>
-        <th>Fondo</th>
-        <th>Acciones</th>
-    </tr>
-</thead>
+                        <thead>
+                            <tr>
+                                <th style="width: 35px;">
+                                    <input type="checkbox" class="form-check-input" id="select-all-checkbox"
+                                        title="Seleccionar todos los visibles" onchange="toggleSelectAll(this)">
+                                </th>
+                                <th>Fecha</th>
+                                <th>Nro. Recibo</th>
+                                <th>Concepto</th>
+                                <th>Recibido de: / Pagado a:</th>
+                                <th>Tipo</th>
+                                <th>Monto</th>
+                                <th>Fondo</th>
+                                <th>Acciones</th>
+                            </tr>
+                        </thead>
                         <tbody id="history-table-body">
                             <!-- Las filas se insertarán aquí con JavaScript -->
                         </tbody>
@@ -639,7 +650,7 @@ body.dark-mode #receipt-suggestions .list-group-item:hover {
         let currentReceiptEntry = null;
 
         document.addEventListener('DOMContentLoaded', async () => {
-           const monthFilter = document.getElementById('month-filter');
+            const monthFilter = document.getElementById('month-filter');
             const form = document.getElementById('accounting-form');
             const historyTableBody = document.getElementById('history-table-body');
             const receiptModal = new bootstrap.Modal(document.getElementById('receiptModal'));
@@ -649,12 +660,13 @@ body.dark-mode #receipt-suggestions .list-group-item:hover {
             const fundFilter = document.getElementById('fund-filter');
             const typeFilter = document.getElementById('type-filter');
             const conceptFilter = document.getElementById('concept-filter');
-            const cashReconciliationModal = new bootstrap.Modal(document.getElementById('cashReconciliationModal'));
             const fundSelect = document.getElementById('fund');
             const themeToggle = document.getElementById('theme-toggle');
             const body = document.body;
             const manageFundsModalEl = document.getElementById('manageFundsModal');
             const settingsModal = new bootstrap.Modal(document.getElementById('settingsModal'));
+            const receiptInput = document.getElementById('receipt-number');
+            const receiptSuggestions = document.getElementById('receipt-suggestions');
 
             const defaultFunds = [
                 "Fondo Local", "Asamblea", "Caballeros", "Construcción",
@@ -858,6 +870,50 @@ body.dark-mode #receipt-suggestions .list-group-item:hover {
                 }
             };
 
+            // --- Funciones de Selección e Impresión Múltiple (FUERA de printReceipt) ---
+            window.toggleSelectAll = (masterCheckbox) => {
+                document.querySelectorAll('.row-checkbox').forEach(cb => {
+                    cb.checked = masterCheckbox.checked;
+                });
+                window.updateSelectedCount();
+            };
+
+            window.updateSelectedCount = () => {
+                const checkboxes = document.querySelectorAll('.row-checkbox:checked');
+                const count = checkboxes.length;
+                const countSpan = document.getElementById('selected-count');
+                const btn = document.getElementById('print-selected-btn');
+
+                if (countSpan) countSpan.textContent = count;
+                if (btn) btn.disabled = count === 0;
+            };
+
+            window.printSelectedReceipts = () => {
+                const checkedIds = Array.from(document.querySelectorAll('.row-checkbox:checked'))
+                    .map(cb => String(cb.value));
+
+                if (checkedIds.length === 0) {
+                    alert('Selecciona al menos un registro para imprimir.');
+                    return;
+                }
+
+                const selectedEntries = cachedEntries.filter(e => checkedIds.includes(String(e.id)));
+                const settings = getSettings();
+
+                const printHTML = selectedEntries
+                    .map(entry => renderHalfLetterReceipt(entry, settings, 'ORIGINAL'))
+                    .join('');
+
+                const printContainer = document.createElement('div');
+                printContainer.id = 'receipt-print-area';
+                printContainer.className = 'print-section';
+                printContainer.innerHTML = printHTML;
+
+                document.body.appendChild(printContainer);
+                window.print();
+                printContainer.remove();
+            };
+
             const fetchEntriesFromFirebase = async () => {
                 const querySnapshot = await getDocs(collection(db, "entries"));
                 cachedEntries = [];
@@ -904,33 +960,35 @@ body.dark-mode #receipt-suggestions .list-group-item:hover {
 
                 sorted.forEach(entry => {
                     const row = document.createElement('tr');
-                    // ...
                     const typeClass = entry.type === 'Ingreso' ? 'text-success' : 'text-danger';
                     const sign = entry.type === 'Ingreso' ? '+' : '-';
-const selectAll = document.getElementById('select-all-checkbox');
-if (selectAll) selectAll.checked = false;
-window.updateSelectedCount();
-                   row.innerHTML = `
-    <td>
-        <input type="checkbox" class="form-check-input row-checkbox" value="${entry.id}" onchange="updateSelectedCount()">
-    </td>
-    <td>${entry.date}</td>
-    <td>${entry.receiptNumber || ''}</td>
-    <td>${entry.concept}</td>
-    <td>${entry.person || ''}</td>
-    <td><span class="fw-bold ${typeClass}">${entry.type}</span></td>
-    <td><span class="fw-bold ${typeClass}">${sign}$${formatNumber(parseFloat(entry.amount))}</span></td>
-    <td>${entry.fund}</td>
-    <td>
-        <div class="d-grid gap-1 d-sm-flex">
-            <button class="btn btn-sm btn-info" onclick="showReceiptById(${entry.id})" title="Ver Recibo">Recibo</button>
-            <button class="btn btn-sm btn-warning" onclick="startEdit(${entry.id})" title="Editar Asiento">Editar</button>
-            <button class="btn btn-sm btn-danger" onclick="deleteEntry('${entry.firestoreId}')" title="Eliminar Asiento">Eliminar</button>
-        </div>
-    </td>
-`;
+
+                    row.innerHTML = `
+                        <td>
+                            <input type="checkbox" class="form-check-input row-checkbox" value="${entry.id}" onchange="updateSelectedCount()">
+                        </td>
+                        <td>${entry.date}</td>
+                        <td>${entry.receiptNumber || ''}</td>
+                        <td>${entry.concept}</td>
+                        <td>${entry.person || ''}</td>
+                        <td><span class="fw-bold ${typeClass}">${entry.type}</span></td>
+                        <td><span class="fw-bold ${typeClass}">${sign}$${formatNumber(parseFloat(entry.amount))}</span></td>
+                        <td>${entry.fund}</td>
+                        <td>
+                            <div class="d-grid gap-1 d-sm-flex">
+                                <button class="btn btn-sm btn-info" onclick="showReceiptById(${entry.id})" title="Ver Recibo">Recibo</button>
+                                <button class="btn btn-sm btn-warning" onclick="startEdit(${entry.id})" title="Editar Asiento">Editar</button>
+                                <button class="btn btn-sm btn-danger" onclick="deleteEntry('${entry.firestoreId}')" title="Eliminar Asiento">Eliminar</button>
+                            </div>
+                        </td>
+                    `;
                     historyTableBody.appendChild(row);
                 });
+
+                // Reiniciar selección DESPUÉS de renderizar todas las filas
+                const selectAll = document.getElementById('select-all-checkbox');
+                if (selectAll) selectAll.checked = false;
+                window.updateSelectedCount();
             };
 
             // --- Actualizar Sugerencias en Datalist ---
@@ -959,6 +1017,56 @@ window.updateSelectedCount();
                     });
                 }
             };
+
+            // --- Sugerencias personalizadas para Nro. Recibo (una sola vez, FUERA de updateDisplay) ---
+            const showReceiptSuggestions = () => {
+                const query = receiptInput.value.trim().toLowerCase();
+
+                const sortedEntries = [...cachedEntries].sort((a, b) => {
+                    const dateDiff = new Date(b.date) - new Date(a.date);
+                    if (dateDiff !== 0) return dateDiff;
+                    return (b.id || 0) - (a.id || 0);
+                });
+
+                const uniqueReceipts = [];
+                const seen = new Set();
+                for (const entry of sortedEntries) {
+                    if (entry.receiptNumber) {
+                        const val = String(entry.receiptNumber).trim();
+                        if (!seen.has(val) && (!query || val.toLowerCase().includes(query))) {
+                            seen.add(val);
+                            uniqueReceipts.push(val);
+                        }
+                    }
+                }
+
+                receiptSuggestions.innerHTML = '';
+                if (uniqueReceipts.length === 0) {
+                    receiptSuggestions.style.display = 'none';
+                    return;
+                }
+
+                uniqueReceipts.forEach(num => {
+                    const li = document.createElement('li');
+                    li.className = 'list-group-item list-group-item-action py-1 px-2';
+                    li.style.cursor = 'pointer';
+                    li.textContent = num;
+                    li.addEventListener('mousedown', (e) => {
+                        e.preventDefault();
+                        receiptInput.value = num;
+                        receiptSuggestions.style.display = 'none';
+                    });
+                    receiptSuggestions.appendChild(li);
+                });
+
+                receiptSuggestions.style.display = 'block';
+            };
+
+            receiptInput.addEventListener('focus', showReceiptSuggestions);
+            receiptInput.addEventListener('input', showReceiptSuggestions);
+            receiptInput.addEventListener('blur', () => {
+                receiptSuggestions.style.display = 'none';
+            });
 
             form.addEventListener('submit', async (e) => {
                 e.preventDefault();
@@ -1026,22 +1134,22 @@ window.updateSelectedCount();
                 form.scrollIntoView({ behavior: 'smooth' });
             };
 
-           window.deleteEntry = async (firestoreId) => {
-    if (!firestoreId) {
-        alert('Error: no se encontró el ID del documento en Firebase.');
-        return;
-    }
+            window.deleteEntry = async (firestoreId) => {
+                if (!firestoreId) {
+                    alert('Error: no se encontró el ID del documento en Firebase.');
+                    return;
+                }
 
-    if (confirm('¿Estás seguro de que deseas eliminar este asiento?')) {
-        try {
-            await deleteDoc(doc(db, "entries", firestoreId));
-            await updateDisplay();
-        } catch (error) {
-            console.error('Error al eliminar en Firebase:', error);
-            alert('No se pudo eliminar el registro en Firebase: ' + error.message);
-        }
-    }
-};
+                if (confirm('¿Estás seguro de que deseas eliminar este asiento?')) {
+                    try {
+                        await deleteDoc(doc(db, "entries", firestoreId));
+                        await updateDisplay();
+                    } catch (error) {
+                        console.error('Error al eliminar en Firebase:', error);
+                        alert('No se pudo eliminar el registro en Firebase: ' + error.message);
+                    }
+                }
+            };
 
             const renderHalfLetterReceipt = (entry, settings, copyLabel) => {
                 const isIncome = entry.type === 'Ingreso';
@@ -1049,8 +1157,8 @@ window.updateSelectedCount();
                 const personLabel = isIncome ? 'Recibido de' : 'Pagado a';
 
                 return `
-<div class="receipt-page p-3 border rounded bg-white" style="height: 4.8in; max-height: 4.8in; box-sizing: border-box; overflow: hidden;">                       
- <div class="receipt-header border-bottom border-dark pb-3 mb-3">
+                    <div class="receipt-page p-3 border rounded bg-white" style="height: 4.8in; max-height: 4.8in; box-sizing: border-box; overflow: hidden;">
+                        <div class="receipt-header border-bottom border-dark pb-3 mb-3">
                             <div class="d-flex justify-content-between align-items-center">
                                 <div>
                                     ${settings.companyLogo ? `<img src="${settings.companyLogo}" alt="Logo" style="max-height: 60px; max-width: 180px; object-fit: contain;">` : ''}
@@ -1059,8 +1167,7 @@ window.updateSelectedCount();
                                 <div class="text-end">
                                     <h5 class="mb-1 fw-bold text-uppercase">${receiptTitle}</h5>
                                     <span class="badge bg-dark text-white px-3 py-1 fs-6">${copyLabel}</span>
-                                    <div class="text-muted mt-2 fw-semibold">Nro: ${entry.receiptNumber || entry.id}
-                                    </div>
+                                    <div class="text-muted mt-2 fw-semibold">Nro: ${entry.receiptNumber || entry.id}</div>
                                 </div>
                             </div>
                         </div>
@@ -1077,9 +1184,9 @@ window.updateSelectedCount();
                             <div class="mb-3">
                                 <strong>Concepto:</strong> ${entry.concept}
                             </div>
-                          <div class="d-flex justify-content-end align-items-center bg-light p-3 rounded border my-4">
-    <span class="fs-4 fw-bold text-primary">Monto: $${formatNumber(parseFloat(entry.amount))}</span>
-</div>                            
+                            <div class="d-flex justify-content-end align-items-center bg-light p-3 rounded border my-4">
+                                <span class="fs-4 fw-bold text-primary">Monto: $${formatNumber(parseFloat(entry.amount))}</span>
+                            </div>
                         </div>
 
                         <!-- Firmas al final de la Hoja Media Carta -->
@@ -1104,7 +1211,6 @@ window.updateSelectedCount();
 
                 currentReceiptEntry = entry;
 
-                // Título limpio para la barra modal
                 const modalTitleEl = document.getElementById('receiptModalLabel');
                 if (modalTitleEl) {
                     modalTitleEl.textContent = 'Detalle del Comprobante';
@@ -1119,79 +1225,36 @@ window.updateSelectedCount();
             };
 
             window.printReceipt = (includeCopy) => {
-    if (!currentReceiptEntry) return;
-    const settings = getSettings();
+                if (!currentReceiptEntry) return;
+                const settings = getSettings();
 
-    let printHTML = renderHalfLetterReceipt(currentReceiptEntry, settings, 'ORIGINAL');
-    if (includeCopy) {
-        printHTML += renderHalfLetterReceipt(currentReceiptEntry, settings, 'COPIA');
-    }
-                window.toggleSelectAll = (masterCheckbox) => {
-    document.querySelectorAll('.row-checkbox').forEach(cb => {
-        cb.checked = masterCheckbox.checked;
-    });
-    window.updateSelectedCount();
-};
+                let printHTML = renderHalfLetterReceipt(currentReceiptEntry, settings, 'ORIGINAL');
+                if (includeCopy) {
+                    printHTML += renderHalfLetterReceipt(currentReceiptEntry, settings, 'COPIA');
+                }
 
-window.updateSelectedCount = () => {
-    const checkboxes = document.querySelectorAll('.row-checkbox:checked');
-    const count = checkboxes.length;
-    const countSpan = document.getElementById('selected-count');
-    const btn = document.getElementById('print-selected-btn');
+                const printContainer = document.createElement('div');
+                printContainer.id = 'receipt-print-area';
+                printContainer.className = 'print-section';
+                printContainer.innerHTML = printHTML;
 
-    if (countSpan) countSpan.textContent = count;
-    if (btn) btn.disabled = count === 0;
-};
+                document.body.appendChild(printContainer);
+                window.print();
+                printContainer.remove();
+            };
 
-window.printSelectedReceipts = () => {
-    const checkedIds = Array.from(document.querySelectorAll('.row-checkbox:checked'))
-        .map(cb => String(cb.value));
+            window.printContent = (elementId) => {
+                const printArea = document.getElementById(elementId);
+                if (!printArea) return;
 
-    if (checkedIds.length === 0) {
-        alert('Selecciona al menos un registro para imprimir.');
-        return;
-    }
+                const printContainer = document.createElement('div');
+                printContainer.className = 'print-section p-3';
+                printContainer.innerHTML = printArea.innerHTML;
 
-    const selectedEntries = cachedEntries.filter(e => checkedIds.includes(String(e.id)));
-    const settings = getSettings();
-
-    // Une todos los recibos seleccionados (tu CSS .receipt-page + .receipt-page ya hace el salto de hoja automático)
-    const printHTML = selectedEntries
-        .map(entry => renderHalfLetterReceipt(entry, settings, 'ORIGINAL'))
-        .join('');
-
-    const printContainer = document.createElement('div');
-    printContainer.id = 'receipt-print-area';
-    printContainer.className = 'print-section';
-    printContainer.innerHTML = printHTML;
-
-    document.body.appendChild(printContainer);
-    window.print();
-    printContainer.remove();
-};
-
-    const printContainer = document.createElement('div');
-    printContainer.id = 'receipt-print-area';
-    printContainer.className = 'print-section';
-    printContainer.innerHTML = printHTML;
-
-    document.body.appendChild(printContainer);
-    window.print();
-    printContainer.remove();
-};
-
-window.printContent = (elementId) => {
-    const printArea = document.getElementById(elementId);
-    if (!printArea) return;
-
-    const printContainer = document.createElement('div');
-    printContainer.className = 'print-section p-3';
-    printContainer.innerHTML = printArea.innerHTML;
-
-    document.body.appendChild(printContainer);
-    window.print();
-    printContainer.remove();
-};
+                document.body.appendChild(printContainer);
+                window.print();
+                printContainer.remove();
+            };
 
             window.exportToCSV = () => {
                 const filteredEntries = getFilteredEntries();
@@ -1225,79 +1288,26 @@ window.printContent = (elementId) => {
                 }
             };
 
-           const getFilteredEntries = () => {
-    let entries = cachedEntries;
-    const selectedFund = fundFilter.value;
-    const selectedType = typeFilter.value;
-    const selectedMonth = monthFilter.value;
-    const conceptQuery = conceptFilter.value.trim().toLowerCase();
+            const getFilteredEntries = () => {
+                let entries = cachedEntries;
+                const selectedFund = fundFilter.value;
+                const selectedType = typeFilter.value;
+                const selectedMonth = monthFilter.value;
+                const conceptQuery = conceptFilter.value.trim().toLowerCase();
 
-    if (selectedFund !== 'all') entries = entries.filter(e => e.fund === selectedFund);
-    if (selectedType !== 'all') entries = entries.filter(e => e.type === selectedType);
-    if (selectedMonth !== 'all') {
-        entries = entries.filter(e => e.date && e.date.split('-')[1] === selectedMonth);
-    }
-    if (conceptQuery) entries = entries.filter(e => e.concept.toLowerCase().includes(conceptQuery));
-    return entries;
-};
+                if (selectedFund !== 'all') entries = entries.filter(e => e.fund === selectedFund);
+                if (selectedType !== 'all') entries = entries.filter(e => e.type === selectedType);
+                if (selectedMonth !== 'all') {
+                    entries = entries.filter(e => e.date && e.date.split('-')[1] === selectedMonth);
+                }
+                if (conceptQuery) entries = entries.filter(e => e.concept.toLowerCase().includes(conceptQuery));
+                return entries;
+            };
 
             const updateDisplay = async () => {
                 await fetchEntriesFromFirebase();
                 renderFundsDashboard();
-                updateSuggestions(); // Actualizar sugerencias de autocompletado
-               const receiptInput = document.getElementById('receipt-number');
-const receiptSuggestions = document.getElementById('receipt-suggestions');
-
-const showReceiptSuggestions = () => {
-    const query = receiptInput.value.trim().toLowerCase();
-    
-    // Ordenar del más reciente al más antiguo (por fecha y luego por id de creación)
-    const sortedEntries = [...cachedEntries].sort((a, b) => {
-        const dateDiff = new Date(b.date) - new Date(a.date);
-        if (dateDiff !== 0) return dateDiff;
-        return (b.id || 0) - (a.id || 0);
-    });
-
-    // Obtener valores únicos manteniendo el orden más reciente primero
-    const uniqueReceipts = [];
-    const seen = new Set();
-    for (const entry of sortedEntries) {
-        if (entry.receiptNumber) {
-            const val = String(entry.receiptNumber).trim();
-            if (!seen.has(val) && (!query || val.toLowerCase().includes(query))) {
-                seen.add(val);
-                uniqueReceipts.push(val);
-            }
-        }
-    }
-
-    receiptSuggestions.innerHTML = '';
-    if (uniqueReceipts.length === 0) {
-        receiptSuggestions.style.display = 'none';
-        return;
-    }
-
-    uniqueReceipts.forEach(num => {
-        const li = document.createElement('li');
-        li.className = 'list-group-item list-group-item-action py-1 px-2';
-        li.style.cursor = 'pointer';
-        li.textContent = num;
-        li.addEventListener('mousedown', (e) => {
-            e.preventDefault(); // Evita que el input pierda el foco antes de seleccionar
-            receiptInput.value = num;
-            receiptSuggestions.style.display = 'none';
-        });
-        receiptSuggestions.appendChild(li);
-    });
-
-    receiptSuggestions.style.display = 'block';
-};
-
-receiptInput.addEventListener('focus', showReceiptSuggestions);
-receiptInput.addEventListener('input', showReceiptSuggestions);
-receiptInput.addEventListener('blur', () => {
-    receiptSuggestions.style.display = 'none';
-});
+                updateSuggestions();
                 const filteredEntries = getFilteredEntries();
                 renderEntries(filteredEntries);
                 calculateAndRenderTotals(filteredEntries);
