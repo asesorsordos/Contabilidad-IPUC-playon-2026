@@ -607,8 +607,9 @@
                     <form id="settings-form">
                         <div class="mb-3">
                             <label for="company-name" class="form-label">Nombre de la Empresa/Iglesia</label>
-                            <input type="text" id="company-name" class="form-control"
-                                placeholder="El nombre que aparecerá en los recibos">
+                            <textarea id="company-name" class="form-control" rows="2"
+                                placeholder="Ejemplo:&#10;Iglesia Pentecostal Unida de Colombia&#10;Playón"></textarea>
+                            <div class="form-text">Puedes escribir dos líneas: la primera el nombre y la segunda la sede (ej. Playón).</div>
                         </div>
                         <div class="mb-3">
                             <label for="company-logo" class="form-label">Logo (Opcional)</label>
@@ -1261,15 +1262,22 @@
                 return `
                     <div class="receipt-page p-3 border rounded bg-white" style="height: 4.8in; max-height: 4.8in; box-sizing: border-box; overflow: hidden;">
                         <div class="receipt-header border-bottom border-dark pb-3 mb-3">
-                            <div class="d-flex justify-content-between align-items-center">
-                                <div>
-                                    ${settings.companyLogo ? `<img src="${settings.companyLogo}" alt="Logo" style="max-height: 60px; max-width: 180px; object-fit: contain;">` : ''}
-                                    <h4 class="mt-2 mb-0 fw-bold" style="font-size: 1.25rem;">${settings.companyName || 'Contabilidad'}</h4>
+                            <div class="d-flex justify-content-between align-items-start">
+                                <div class="text-center" style="flex: 1;">
+                                    ${settings.companyLogo ? `<img src="${settings.companyLogo}" alt="Logo" style="max-height: 55px; max-width: 160px; object-fit: contain; margin-bottom: 4px;">` : ''}
+                                    ${(settings.companyName || 'Contabilidad').split('\n').map((line, i) => {
+                                        const trimmed = line.trim();
+                                        if (!trimmed) return '';
+                                        if (i === 0) {
+                                            return `<div class="fw-bold" style="font-size: 1.15rem; line-height: 1.25;">${trimmed}</div>`;
+                                        }
+                                        return `<div class="fw-semibold" style="font-size: 1rem; line-height: 1.2; margin-top: 2px;">${trimmed}</div>`;
+                                    }).join('')}
                                 </div>
-                                <div class="text-end">
-                                    <h5 class="mb-1 fw-bold text-uppercase">${receiptTitle}</h5>
-                                    <span class="badge bg-dark text-white px-3 py-1 fs-6">${copyLabel}</span>
-                                    <div class="text-muted mt-2 fw-semibold">Nro: ${entry.receiptNumber || entry.id}</div>
+                                <div class="text-end" style="min-width: 140px;">
+                                    <h5 class="mb-1 fw-bold text-uppercase" style="font-size: 0.95rem;">${receiptTitle}</h5>
+                                    <span class="badge bg-dark text-white px-2 py-1">${copyLabel}</span>
+                                    <div class="text-muted mt-2 fw-semibold" style="font-size: 0.9rem;">Nro: ${entry.receiptNumber || entry.id}</div>
                                 </div>
                             </div>
                         </div>
