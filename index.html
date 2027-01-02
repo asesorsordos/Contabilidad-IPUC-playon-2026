@@ -956,9 +956,15 @@
                 printContainer.className = 'print-section';
                 printContainer.innerHTML = printHTML;
 
+                const cleanup = () => {
+                    printContainer.remove();
+                    window.removeEventListener('afterprint', cleanup);
+                };
+                window.addEventListener('afterprint', cleanup);
                 document.body.appendChild(printContainer);
                 window.print();
-                printContainer.remove();
+                // Respaldo por si afterprint no se dispara en algunos navegadores
+                setTimeout(cleanup, 1000);
             };
 
             const fetchEntriesFromFirebase = async () => {
@@ -972,6 +978,52 @@
 
             const formatNumber = (value) => {
                 return new Intl.NumberFormat('es-CO', { minimumFractionDigits: 0, maximumFractionDigits: 0 }).format(value);
+            };
+
+            // Convierte un número entero a letras en español (para montos en pesos)
+            const numberToWords = (num) => {
+                num = Math.floor(Math.abs(Number(num) || 0));
+                if (num === 0) return 'CERO';
+
+                const unidades = ['', 'UN', 'DOS', 'TRES', 'CUATRO', 'CINCO', 'SEIS', 'SIETE', 'OCHO', 'NUEVE'];
+                const especiales = ['DIEZ', 'ONCE', 'DOCE', 'TRECE', 'CATORCE', 'QUINCE', 'DIECISEIS', 'DIECISIETE', 'DIECIOCHO', 'DIECINUEVE'];
+                const decenas = ['', '', 'VEINTE', 'TREINTA', 'CUARENTA', 'CINCUENTA', 'SESENTA', 'SETENTA', 'OCHENTA', 'NOVENTA'];
+                const centenas = ['', 'CIENTO', 'DOSCIENTOS', 'TRESCIENTOS', 'CUATROCIENTOS', 'QUINIENTOS', 'SEISCIENTOS', 'SETECIENTOS', 'OCHOCIENTOS', 'NOVECIENTOS'];
+
+                const convertGroup = (n) => {
+                    if (n === 0) return '';
+                    if (n === 100) return 'CIEN';
+                    let str = '';
+                    const c = Math.floor(n / 100);
+                    const d = Math.floor((n % 100) / 10);
+                    const u = n % 10;
+                    if (c > 0) str += centenas[c] + ' ';
+                    if (d === 1) {
+                        str += especiales[u] + ' ';
+                    } else if (d === 2 && u > 0) {
+                        str += 'VEINTI' + unidades[u] + ' ';
+                    } else {
+                        if (d > 0) str += decenas[d] + (u > 0 ? ' Y ' : ' ');
+                        if (u > 0) str += unidades[u] + ' ';
+                    }
+                    return str.trim();
+                };
+
+                const millones = Math.floor(num / 1000000);
+                const miles = Math.floor((num % 1000000) / 1000);
+                const resto = num % 1000;
+
+                let result = '';
+                if (millones > 0) {
+                    result += (millones === 1 ? 'UN MILLON' : convertGroup(millones) + ' MILLONES') + ' ';
+                }
+                if (miles > 0) {
+                    result += (miles === 1 ? 'MIL' : convertGroup(miles) + ' MIL') + ' ';
+                }
+                if (resto > 0) {
+                    result += convertGroup(resto);
+                }
+                return result.trim().toUpperCase();
             };
 
             const calculateAndRenderTotals = (entries) => {
@@ -1203,6 +1255,8 @@
                 const isIncome = entry.type === 'Ingreso';
                 const receiptTitle = isIncome ? 'COMPROBANTE DE INGRESO' : 'COMPROBANTE DE EGRESO';
                 const personLabel = isIncome ? 'Recibido de' : 'Pagado a';
+                const amountNum = parseFloat(entry.amount) || 0;
+                const amountInWords = numberToWords(amountNum);
 
                 return `
                     <div class="receipt-page p-3 border rounded bg-white" style="height: 4.8in; max-height: 4.8in; box-sizing: border-box; overflow: hidden;">
@@ -1232,13 +1286,16 @@
                             <div class="mb-3">
                                 <strong>Concepto:</strong> ${entry.concept}
                             </div>
-                            <div class="d-flex justify-content-end align-items-center bg-light p-3 rounded border my-4">
-                                <span class="fs-4 fw-bold text-primary">Monto: $${formatNumber(parseFloat(entry.amount))}</span>
+                            <div class="d-flex justify-content-end align-items-center bg-light p-3 rounded border my-3">
+                                <span class="fs-4 fw-bold text-primary">Monto: $${formatNumber(amountNum)}</span>
+                            </div>
+                            <div class="mb-2">
+                                <strong>Son:</strong> ${amountInWords} PESOS
                             </div>
                         </div>
 
                         <!-- Firmas al final de la Hoja Media Carta -->
-                        <div class="receipt-footer mt-auto pt-4">
+                        <div class="receipt-footer mt-auto pt-3">
                             <div class="row text-center">
                                 <div class="col-6">
                                     <div class="border-top border-dark mx-3 pt-1 fw-bold">Firma Recibido</div>
@@ -1286,9 +1343,14 @@
                 printContainer.className = 'print-section';
                 printContainer.innerHTML = printHTML;
 
+                const cleanup = () => {
+                    printContainer.remove();
+                    window.removeEventListener('afterprint', cleanup);
+                };
+                window.addEventListener('afterprint', cleanup);
                 document.body.appendChild(printContainer);
                 window.print();
-                printContainer.remove();
+                setTimeout(cleanup, 1000);
             };
 
             window.printContent = (elementId) => {
@@ -1299,9 +1361,14 @@
                 printContainer.className = 'print-section p-3';
                 printContainer.innerHTML = printArea.innerHTML;
 
+                const cleanup = () => {
+                    printContainer.remove();
+                    window.removeEventListener('afterprint', cleanup);
+                };
+                window.addEventListener('afterprint', cleanup);
                 document.body.appendChild(printContainer);
                 window.print();
-                printContainer.remove();
+                setTimeout(cleanup, 1000);
             };
 
             window.exportToCSV = () => {
